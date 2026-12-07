@@ -1134,3 +1134,6 @@ html { background: #140b07; }
   .table:has(.mine-melds) .center.tight .center-below .feed { visibility: hidden; }
   .table:has(.mine-melds) .mine-melds { grid-column: 2; grid-row: 3; align-self: end; z-index: 2; }
 }
+
+/* "+2" next to a set's name: how many cards were added to it (they went to the discard pile) */
+.meld .cap sup.added { font-size: 0.72em; font-weight: 800; color: var(--gold, #d9b45a); margin-left: 2px; vertical-align: super; line-height: 0; }

@@ -570,7 +570,7 @@ function meldHTML(g, m, canAdd) {
   const cards = m.cards.map((c) => cardHTML(c)).join("");
   return `
   <div class="meld ${canAdd ? "target" : ""}" data-meld="${m.id}" ${canAdd ? 'data-act="addTo" tabindex="0" role="button"' : ""} aria-label="${esc(caption)}">
-    <div class="cap">${esc(caption)}</div>
+    <div class="cap">${esc(caption)}${m.added ? `<sup class="added" title="${m.added} more card${m.added > 1 ? "s were" : " was"} added to this set (they went to the discard pile)">+${m.added}</sup>` : ""}</div>
     <div class="row">${cards}</div>
   </div>`;
 }
@@ -722,11 +722,11 @@ function cellHTML(cell) {
 }
 
 function boardHTML(g) {
-  // Players across the top, one row per contract (1/3, 2/3 ... and "E" for Escalera), a Total row at the bottom.
+  // Players across the top, one row per contract (1/3, 2/3 ... and "E" for Escalera last), a Total row at the bottom.
   // Hover or long-press a contract label to see its full name.
   const head = g.players.map((p, i) =>
     `<th scope="col" class="who ${i === g.me ? "me" : ""}" title="${esc(p.name)}">${esc(p.name)}</th>`).join("");
-  const ordered = [...g.contracts].sort((a, b) => (b.id === "escalada") - (a.id === "escalada")); // Escalera first
+  const ordered = g.contracts; // in playing order, so Escalera is the last row
   const rows = ordered.map((c) => `
     <tr>
       <th scope="row" class="rowh" title="${esc(c.name)}: ${esc(c.desc)}">${esc(c.board ?? c.short)}</th>
@@ -823,7 +823,7 @@ function gameHTML() {
           <div class="center-below">
             <div class="lanes">
               ${lanes}
-              ${noMelds ? `<p class="empty-note">Nothing on the table yet. If someone goes out before anyone else lays down, everyone else's points triple. ¡Terremoto!</p>` : ""}
+              ${noMelds ? `<p class="empty-note">Nothing on the table yet. If someone lays down and goes out in the same turn, before anyone else lays down, everyone else's points triple. ¡Terremoto!</p>` : ""}
             </div>
             <div class="feed" aria-live="polite">${feed}</div>
           </div>
@@ -1018,7 +1018,7 @@ function roundModal(g) {
   return `<div class="modal-back"><div class="modal" role="dialog" aria-modal="true" aria-label="Round results">
     <h2>Round ${g.round} is over</h2>
     ${r.jokerWin ? `<div class="quake jokerwin">Four jokers!<small>${esc(g.players[r.outPlayer].name)} was dealt four jokers and wins the round. Everyone else scores the points in their hand.</small></div>` : ""}
-    ${r.earthquake ? `<div class="quake">¡Terremoto!<small>${esc(g.players[r.outPlayer].name)} went out before anyone laid down. Everyone else's points are tripled.</small></div>` : ""}
+    ${r.earthquake ? `<div class="quake">¡Terremoto!<small>${esc(g.players[r.outPlayer].name)} laid down and went out in one turn, before anyone else laid down. Everyone else's points are tripled.</small></div>` : ""}
     <ul class="results">${rows}</ul>
     ${dealControls(g, next)}
   </div></div>`;
@@ -1080,7 +1080,7 @@ function rulesModal() {
     <p>When someone goes out, everyone adds up the cards left in their hand: ace 15, joker 50, king/queen/jack 10, other cards face value. If you didn't lay down, you're credited with your first unfinished contract.</p>
     <h3>The dealer's chip chance</h3>
     <p>Before each deal, the dealer guesses a card (2 through Ace, or Joker). A card is flipped from the new deck. Guess right and the dealer wins an extra chip. Only the dealer can deal the next round.</p>
-    <p><strong>¡Terremoto!</strong> If you go out before any other player has laid down, everyone else's points are tripled.</p>
+    <p><strong>¡Terremoto!</strong> If you lay down and go out in the same turn, before any other player has laid down, everyone else's points are tripled. Laying down on one turn and going out on a later turn is a normal finish.</p>
     <p>At the end, anyone with more than 4 chips left loses 100 points.</p>
     <div class="modal-actions"><button class="btn primary" data-act="closeModal">Got it</button></div>
   </div></div>`;
