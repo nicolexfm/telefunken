@@ -320,6 +320,7 @@ export function layDown(state, p, contractId, groups) {
   }
   me.laidDown = true;
   me.laidContract = contractId;
+  me.laidOnTurn = state.turnCount ?? 0; // which turn they laid down on (see the terremoto rule in finishRound)
   state.sheet[p][contractId] = { kind: "down", laid: true, score: null };
   me.contractsLeft = me.contractsLeft.filter((id) => id !== contractId);
   log(state, `${me.name} laid down: ${getContract(contractId).name}.`);
@@ -497,6 +498,7 @@ export function discard(state, p, cardId) {
   }
 
   state.turn = nextSeat(state, state.turn);
+  state.turnCount = (state.turnCount ?? 0) + 1; // counts every finished turn
   state.phase = "draw";
   return { ok: true };
 }
@@ -551,9 +553,12 @@ export function removePlayer(state, p) {
 // ---------------------------------------------------------------------------
 
 function finishRound(state, outPlayer, { jokerWin = false } = {}) {
-  // Earthquake: you went out before any other player had laid anything down.
+  // Earthquake (terremoto): you laid down AND went out in the same turn, before any other player
+  // had laid anything down. Laying down on one turn and going out on a later turn is a normal finish.
   // (A four-joker deal wins the round, but it is not an earthquake: nobody's points are tripled.)
-  const earthquake = !jokerWin && state.players.every((p, i) => i === outPlayer || !p.laidDown);
+  const outer = state.players[outPlayer];
+  const sameTurn = outer.laidDown && outer.laidOnTurn === (state.turnCount ?? 0);
+  const earthquake = !jokerWin && sameTurn && state.players.every((p, i) => i === outPlayer || !p.laidDown);
 
   const rows = state.players.map((p, i) => {
     if (p.left) return { player: i, name: p.name, left: true, hand: [], points: 0, multiplier: 1, roundScore: 0, contractId: null, laid: false, total: p.score };
