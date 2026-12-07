@@ -84,7 +84,7 @@ Your description left some things open. These are the choices I made, all easy t
 | Who wins a buying race | First request to arrive, not seating order | `buyDiscard` in `engine.js` |
 | Buying after laying down | Not allowed for the rest of that round | `buyDiscard` in `engine.js` |
 | When the discard can be bought | Until the current player draws. Not by whoever just discarded it. Only the top card, once per discard | `buyDiscard` |
-| What counts as an earthquake | You go out when **no other player has laid down** | `finishRound` |
+| What counts as an earthquake | You lay down **and** go out **in the same turn**, when **no other player has laid down** | `finishRound` |
 | Which contract a round counts for | The one you lay down. If you never lay down, your first unfinished one is credited | `finishRound` |
 | Contract sizes | Exactly 3, 4, 5 or 7 cards when laying down; extra cards are added afterwards | `contracts.js` |
 | Adding a joker to a set that has one | Not allowed. A contract may use only one joker in total (`contracts.js`) | `melds.js` |
@@ -98,7 +98,7 @@ If a friend's phone drops offline during their turn, anyone can press **Skip** t
 
 ## The scoreboard and your hand
 
-- **Scoreboard** (the *Scores* button): player names across the top, one row per contract (1/3, 2/3, 1/4, 2/4, 1/5, 2/5, E for Escalera) and a Total row. A small dot in a box's corner means that player laid that contract down. When the round ends the points they took are written in. `//` means they went out (0 points) and `///` means they went out with a terremoto. Players who never laid down get their points written in their first unfinished contract, without a dot. On wide screens it sits beside the table; on a phone it opens as a window. The engine keeps this in `state.sheet` (`game/engine.js`), and `boardHTML` in `public/client.js` draws it.
+- **Scoreboard** (the *Scores* button): player names across the top, one row per contract (1/3, 2/3, 1/4, 2/4, 1/5, 2/5, and E for Escalera at the bottom) and a Total row. A small dot in a box's corner means that player laid that contract down. When the round ends the points they took are written in. `//` means they went out (0 points) and `///` means they went out with a terremoto. Players who never laid down get their points written in their first unfinished contract, without a dot. On wide screens it sits beside the table; on a phone it opens as a window. The engine keeps this in `state.sheet` (`game/engine.js`), and `boardHTML` in `public/client.js` draws it.
 - **Your hand:** drag cards left and right to arrange them however you like, or press *Suit* or *Rank* to sort. Your order is remembered in your browser. The drag code is the last section of `public/client.js`.
 - **Piles:** click the draw pile to draw, or the discard pile to buy it (it buys at once, with no confirmation). They glow when you're allowed.
 - **Adding to melds:** cards added to a set (3 or more of a kind) go into the discard pile under the top card, and the set shows "+N added". Cards added to a run stay on the table (`addCards` in `engine.js`).
