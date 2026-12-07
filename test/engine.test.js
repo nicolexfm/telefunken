@@ -186,6 +186,27 @@ describe("Laying down, adding, going out", () => {
     assert.ok(!state.players[0].contractsLeft.includes("clean-trio"));
   });
 
+  test("no earthquake if you laid down on an EARLIER turn, even if nobody else laid down", () => {
+    const state = fivesGame();
+    drawFromPile(state, 1); // draws 5♥
+    const h = state.players[1].hand;
+    assert.ok(layDown(state, 1, "two-fives", [
+      h.filter((x) => x.rank === "5").slice(0, 5).map((x) => x.id),
+      h.filter((x) => x.rank === "6").map((x) => x.id),
+    ]).ok);
+    // Ben keeps the spare 5 and discards the 9; play goes round the table.
+    discard(state, 1, state.players[1].hand.find((x) => x.rank === "9").id);
+    for (const p of [2, 0]) { drawFromPile(state, p); discard(state, p, state.players[p].hand.find((x) => x.rank !== "JOKER").id); }
+    // Next turn: Ben draws, adds his spare 5, and goes out with his last card.
+    drawFromPile(state, 1);
+    const spare = state.players[1].hand.find((x) => x.rank === "5");
+    assert.ok(addCards(state, 1, state.melds.find((m) => m.rank === "5").id, [spare.id]).ok);
+    const out = discard(state, 1, state.players[1].hand[0].id);
+    assert.ok(out.wentOut);
+    assert.equal(state.roundResult.earthquake, false);
+    assert.equal(state.sheet[1]["two-fives"].kind, "out");
+  });
+
   test("no earthquake if someone else had already laid down", () => {
     const state = fivesGame();
     drawFromPile(state, 1);
