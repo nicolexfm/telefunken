@@ -583,7 +583,7 @@ function statusText(g) {
   }
   if (g.players[g.me].left) return "The game continued without you. You can keep watching.";
   if ((g.phase === "draw" || g.phase === "play") && g.turn !== g.me && !g.players[g.turn].connected) {
-    return `${turnName} is disconnected. Their turn will play itself in a few seconds.`;
+    return `${turnName} is reconnecting. If they're not back within 2 minutes, their turn plays itself. <button class="btn small ghost" data-act="skip">Skip ${turnName}</button>`;
   }
   const mine = g.turn === g.me;
   const down = g.players[g.me].laidDown;
@@ -1366,7 +1366,7 @@ const handlers = {
     if (!ui.guessPick) return toast("Pick a card to guess first.", "error");
     send("next", { guess: ui.guessPick }, () => { ui.guessPick = null; });
   },
-  skip() { ask("game:skip"); },
+  skip(el) { if (confirmInline(el, "Skip their turn? Click again")) ask("game:skip"); },
   takeSeat(el) {
     const t = room.game.takeable?.find((x) => x.index === Number(el.dataset.index));
     if (!t || !confirmInline(el, `Play ${t.name}'s hand from here?`)) return;
