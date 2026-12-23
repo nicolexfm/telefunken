@@ -185,7 +185,7 @@ Good to know:
 ## When someone disconnects (v2.4)
 
 - **Same round:** if you drop and come back before the round ends, you carry on as if nothing happened (refreshing the page does the same).
-- **Your turns play themselves while you're gone:** after a 10-second grace period you draw a card and discard your highest one. It never lays down, buys or spends chips.
+- **Your turns play themselves while you're gone:** if you're not back within 2 minutes, you draw a card and discard your highest one. It never lays down, buys or spends chips. The other players can press **Skip** to play your turn sooner.
 - **The next deal waits for you.** Between rounds, the dealer can't deal while anyone is disconnected. Come back in time and you join the next round normally.
 - **Deal without:** after 2 minutes, anyone at the table can press "Deal without <name>". That player is out for the rest of the game and finishes last, but can rejoin to watch.
 - **Empty rooms** are deleted after 30 minutes with nobody connected.

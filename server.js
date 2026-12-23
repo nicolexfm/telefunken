@@ -24,13 +24,13 @@ import {
 // ---------------------------------------------------------------------------
 // 1. Drop mid-round and come back in the same round: carry on as normal.
 // 2. While you're gone, your turns play themselves: draw, then discard your highest card.
-//    (Never lays down, never buys, never spends chips.) AUTO_PLAY_MS gives a short grace
-//    period first, so a phone screen locking for a moment doesn't cost you a turn.
+//    (Never lays down, never buys, never spends chips.) AUTO_PLAY_MS gives you 2 minutes to
+//    come back first. The other players can press "Skip" to play your turn sooner (game:skip).
 // 3. Between rounds, the next deal waits for everyone who is disconnected.
 // 4. After DEAL_WITHOUT_MS, anyone at the table can press "Deal without <name>".
 //    That player is out for the rest of the game (they can still come back and watch).
 // (The TF_... environment variables are only there so the tests can use short waits.)
-const AUTO_PLAY_MS = Number(process.env.TF_AUTO_PLAY_MS ?? 10 * 1000);
+const AUTO_PLAY_MS = Number(process.env.TF_AUTO_PLAY_MS ?? 2 * 60 * 1000);
 const DEAL_WITHOUT_MS = Number(process.env.TF_DEAL_WITHOUT_MS ?? 2 * 60 * 1000);
 // A room with nobody connected is deleted after this long.
 const EMPTY_ROOM_MS = 30 * 60 * 1000;
@@ -486,7 +486,7 @@ io.on("connection", (socket) => {
   });
 
   // Anyone can skip the turn of a player who is offline, so the game never gets stuck.
-  // (Turns now play themselves after AUTO_PLAY_MS; this is kept as a manual fallback.)
+  // (Otherwise turns play themselves after AUTO_PLAY_MS.)
   socket.on("game:skip", (payload, ack) => {
     const ctx = context();
     if (!ctx || !ctx.room.game) return reply(ack, { error: "No game in progress" });
